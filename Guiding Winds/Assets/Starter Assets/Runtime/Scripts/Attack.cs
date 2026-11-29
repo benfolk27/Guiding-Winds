@@ -22,11 +22,17 @@ public class Attack : MonoBehaviour
     private float attackCdTimer;
     
     
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void OnEnable()
     {
         attackAction.action.Enable();
         attackAction.action.performed += onAttack;
+    }
+
+    void OnDisable()
+    {
+        attackAction.action.performed -= onAttack;
+        isAttacking = false;
+        hitbox.SetActive(false);
     }
 
     // Update is called once per frame

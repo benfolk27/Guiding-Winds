@@ -8,6 +8,7 @@ public class HealthBar : MonoBehaviour
     
     void Start()
     {
+        slider.maxValue = max;
         slider.value = max;
     }
 
@@ -20,5 +21,9 @@ public class HealthBar : MonoBehaviour
     public void change(float value)
     {
         slider.value += value;
+        if (this.gameObject.layer == LayerMask.NameToLayer("Enemy") && slider.value <= 0f)
+        {
+            Destroy(this.gameObject);
+        }
     }
 }

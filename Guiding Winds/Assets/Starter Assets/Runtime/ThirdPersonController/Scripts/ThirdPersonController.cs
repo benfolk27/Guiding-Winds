@@ -134,12 +134,17 @@ namespace StarterAssets
         public InputActionReference diveAction;
         public float diveForwardSpeed = 12f;
         public float diveDownSpeed = -35f;
-        public float diveHangTime = 0.15f;
+        public float diveHangTime = 0.3f;
+        public float divePoundTime = 0.5f;
         private bool isDiving;
         private float diveHangTimer;
+        private float divePoundTimer;
         public float centaurMoveSpeed = 4.0f;
         public float centaurSprintSpeed = 9.0f;
         public float centaurJumpHeight = 5.0f;
+        public Attack clickAttack;
+        public Attack diveAttack;
+        private Vector3 diveDirection;
 
         private void SprintStarted(InputAction.CallbackContext context)
         {
@@ -308,8 +313,16 @@ namespace StarterAssets
             Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
             _speed = isDiving ? diveForwardSpeed : _speed;
             // move the player
-            _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
-                             new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+            if (isDiving)
+            {
+                _controller.Move(diveDirection * (_speed * Time.deltaTime) +
+                                 new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+            }
+            else
+            {
+                _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
+                                 new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+            }
 
             // update animator if using character
             if (_hasAnimator)
@@ -325,6 +338,7 @@ namespace StarterAssets
             float currentJumpHeight = (centaurTransformation.isTransformed) ? centaurJumpHeight : JumpHeight;
             if (Grounded)
             {
+                
                 // reset the fall timeout timer
                 _fallTimeoutDelta = FallTimeout;
 
@@ -340,6 +354,10 @@ namespace StarterAssets
                 {
                     _verticalVelocity = -2f;
                     jumpCount = 0;
+                    if (isDiving)
+                    {
+                        divePoundTimer = divePoundTime;
+                    }
                     isDiving = false;
                 }
 
@@ -368,13 +386,14 @@ namespace StarterAssets
             {
                 // reset the jump timeout timer
                 _jumpTimeoutDelta = JumpTimeout;
-                
+
                 // Dive
                 if (diveAction.action.IsPressed() && centaurTransformation.isTransformed && !isDiving)
                 {
                     diveHangTimer = diveHangTime;
                     isDiving = true;
                     _verticalVelocity = 0f;
+                    diveDirection = Camera.main.transform.forward.normalized;
                 }
                 
                 if (_input.jump && jumpCount < maxJumps)
@@ -421,10 +440,26 @@ namespace StarterAssets
                 }
             }
 
+            if (divePoundTimer > 0f)
+            {
+                divePoundTimer -= Time.deltaTime;
+            }
+
             // apply gravity over time if above terminal (multiply by delta time twice to linearly speed up over time)
-            if (_verticalVelocity > _terminalVelocity)
+            if (!isDiving && _verticalVelocity > _terminalVelocity)
             {
                 _verticalVelocity += Gravity * Time.deltaTime;
+            }
+
+            if ((!Grounded || _verticalVelocity > 0.1f) && centaurTransformation.isTransformed)
+            {
+                clickAttack.enabled = false;
+                diveAttack.enabled = true;
+            }
+            else if (divePoundTimer <= 0f)
+            {
+                clickAttack.enabled = true;
+                diveAttack.enabled = false;
             }
         }
 
