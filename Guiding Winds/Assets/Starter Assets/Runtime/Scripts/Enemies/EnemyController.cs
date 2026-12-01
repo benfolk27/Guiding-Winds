@@ -122,7 +122,7 @@ public class EnemyController : MonoBehaviour
         StartCoroutine(TempAttackEnd());
     }
 
-    private void GoToClosestPatrolPoint()
+    public void GoToClosestPatrolPoint()
     {
         if (patrolPoints.Length == 0) return;
         var closestIndex = 0;

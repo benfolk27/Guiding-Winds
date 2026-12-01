@@ -5,6 +5,7 @@ public class HealthBar : MonoBehaviour
 {
     public Slider slider;
     public float max = 5f;
+    public RespawnTimer respawnTimer;
     
     void Start()
     {
@@ -23,7 +24,7 @@ public class HealthBar : MonoBehaviour
         slider.value += value;
         if (this.gameObject.layer == LayerMask.NameToLayer("Enemy") && slider.value <= 0f)
         {
-            Destroy(this.gameObject);
+            respawnTimer.TriggerRespawn(this.gameObject);
         }
     }
 }
