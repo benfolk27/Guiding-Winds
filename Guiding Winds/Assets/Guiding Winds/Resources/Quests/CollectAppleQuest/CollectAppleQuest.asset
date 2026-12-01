@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: CollectAppleQuest
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Guiding_Winds.Scripts.Systems.Quests.QuestInfo
   <Id>k__BackingField: CollectAppleQuest
-  DisplayName: Collect 15 apples.
+  DisplayName: Collect Apples
   Description: This old grandma is hungry. Please collect some apples for her!
   PreRequisiteQuests: []
   RepStatus: 0
   QuestStepPrefabs:
   - {fileID: 4131747343264943203, guid: 8996ddc5e6e13c844b07741626db449b, type: 3}
-  RepReward: 0
+  RepReward: 15
